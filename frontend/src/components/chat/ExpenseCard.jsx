@@ -1,5 +1,5 @@
 import React from 'react';
-import './ExpenseCard.css';
+import '../../styles/components/chat/ExpenseCard.css';
 
 const ExpenseCard = ({ data }) => {
   const { description, amount, category, date, icon } = data;

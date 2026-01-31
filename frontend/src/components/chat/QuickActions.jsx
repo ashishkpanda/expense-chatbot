@@ -1,7 +1,7 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { sendMessageRequest } from '../../redux/slices/chatSlice';
-import './QuickActions.css';
+import '../../styles/components/chat/QuickActions.css';
 
 const QuickActions = ({ onActionClick }) => {
   const dispatch = useDispatch();

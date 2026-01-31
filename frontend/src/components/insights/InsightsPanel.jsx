@@ -1,5 +1,5 @@
 import React from 'react';
-import './InsightsPanel.css';
+import '../../styles/components/insights/InsightsPanel.css';
 
 const InsightsPanel = ({ isOpen, onClose, content }) => {
   if (!isOpen) return null;

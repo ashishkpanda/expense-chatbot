@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ChatContainer from './components/chat/ChatContainer';
 import InsightsPanel from './components/insights/InsightsPanel';
-import './App.css';
+import './styles/global/App.css';
 
 function App() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);

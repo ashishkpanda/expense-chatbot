@@ -11,7 +11,7 @@ import {
 import '@chatscope/chat-ui-kit-styles/dist/default/styles.min.css';
 import { sendMessageRequest, clearChat } from '../../redux/slices/chatSlice';
 import QuickActions from './QuickActions';
-import './ChatContainer.css';
+import '../../styles/components/chat/ChatContainer.css';
 
 const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
   const dispatch = useDispatch();
