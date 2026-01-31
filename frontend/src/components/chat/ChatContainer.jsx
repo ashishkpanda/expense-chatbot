@@ -19,9 +19,14 @@ const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
   const { messages, isTyping, sessionId } = useSelector((state) => state.chat);
   const [showAddExpenseForm, setShowAddExpenseForm] = useState(false);
 
-  const handleSend = (message) => {
-    if (message.trim()) {
-      dispatch(sendMessageRequest({ message, sessionId }));
+  const handleSend = (textMessage) => {
+    // The @chatscope MessageInput passes the text directly
+    const message = typeof textMessage === 'string' ? textMessage : textMessage;
+    
+    console.log('Send button clicked or Enter pressed:', message);
+    
+    if (message && message.trim()) {
+      dispatch(sendMessageRequest({ message: message.trim(), sessionId }));
       
       // Check if message should open insights panel
       const lowerMsg = message.toLowerCase();
@@ -136,6 +141,7 @@ const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
               placeholder="Ask me about expenses, budgets, or savings..."
               onSend={handleSend}
               attachButton={false}
+              disabled={false}
             />
           </ChatscopeChatContainer>
         </MainContainer>
