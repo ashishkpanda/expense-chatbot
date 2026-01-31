@@ -10,23 +10,24 @@ import chatService from '../../services/chatService';
 function* handleSendMessage(action) {
   try {
     const { message, sessionId } = action.payload;
-    const messages = yield select((state) => state.chat.messages);
     
+    console.log('Sending message:', { message, sessionId });
     const response = yield call(chatService.sendMessage, {
       message,
-      sessionId,
-      context: messages.slice(-5)
+      sessionId
     });
     
+    console.log('Response received:', response.data);
     yield put(addBotMessage({
       id: Date.now(),
-      text: response.data.reply,
+      text: response.data.response,
       timestamp: new Date().toISOString(),
       sender: 'bot'
     }));
     
     yield put(sendMessageSuccess(response.data));
   } catch (error) {
+    console.error('Chat error:', error);
     yield put(sendMessageFailure(error.message));
     
     yield put(addBotMessage({

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ChatContainer from './components/chat/ChatContainer';
 import InsightsPanel from './components/insights/InsightsPanel';
+import NotificationCenter from './components/notifications/NotificationCenter';
 import './styles/global/App.css';
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
 
   return (
     <div className="app-container">
+      <NotificationCenter />
       <div className="app-content">
         <ChatContainer 
           onOpenPanel={openPanel}

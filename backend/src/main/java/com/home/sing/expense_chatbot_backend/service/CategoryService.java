@@ -48,6 +48,35 @@ public class CategoryService {
                 .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
     }
     
+    /**
+     * Find category by name (case-insensitive)
+     */
+    public Category findByName(String name) {
+        if (name == null) return null;
+        return categoryRepository.findByName(name)
+                .or(() -> categoryRepository.findAll().stream()
+                        .filter(c -> c.getName().equalsIgnoreCase(name))
+                        .findFirst())
+                .orElse(null);
+    }
+    
+    /**
+     * Get or create a default category
+     */
+    @Transactional
+    public Category getOrCreateDefaultCategory(String categoryName) {
+        Category existing = findByName(categoryName);
+        if (existing != null) {
+            return existing;
+        }
+        
+        // Create new category
+        Category category = new Category();
+        category.setName(categoryName != null ? categoryName : "Other");
+        category.setDescription("Auto-created from chat");
+        return categoryRepository.save(category);
+    }
+    
     @Transactional
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)

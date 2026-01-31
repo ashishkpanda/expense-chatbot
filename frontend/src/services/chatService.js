@@ -1,11 +1,10 @@
 import apiClient from './apiClient';
 
 const chatService = {
-  sendMessage: async ({ message, sessionId, context }) => {
+  sendMessage: async ({ message, sessionId }) => {
     return apiClient.post('/chat', {
       message,
       sessionId,
-      context,
     });
   },
   

@@ -3,13 +3,41 @@
 AI-powered expense tracking and financial planning application built with Spring Boot backend and React frontend.
 
 ## 📋 Tech Stack
-- **Backend**: Spring Boot 3.4.x + Spring AI + Ollama
+- **Backend**: Spring Boot 4.0.2 + Spring AI + Ollama
 - **Frontend**: React 18 + Vite + Redux Toolkit
 - **UI Library**: @chatscope/chat-ui-kit-react
 - **State Management**: Redux with Redux-Saga
 - **HTTP Client**: Axios with interceptors
-- **Database**: H2 (dev) / PostgreSQL (prod)
+- **Database**: H2 (in-memory)
 - **Build Tools**: Maven (backend), npm/Vite (frontend)
+- **Monitoring**: Spring Boot Actuator
+
+## ✨ Features
+
+### Natural Language Expense Tracking
+- **Chat-based Entry**: "I spent $50 on lunch" - automatically creates expense
+- **Smart Category Detection**: Recognizes Food, Transportation, Entertainment, Utilities, Health
+- **Manual Entry**: Quick action button with form for explicit expense creation
+
+### Budget Management
+- **Set Budgets via Chat**: "Set food budget to $500"
+- **Visual Budget Tracking**: See spending vs. budget with progress bars
+- **Monthly Budget Periods**: Automatic period management
+
+### AI-Powered Insights
+- **Context-Aware Responses**: AI knows your spending patterns
+- **Financial Summaries**: Total expenses, recent transactions, category breakdowns
+- **Smart Recommendations**: Based on your actual spending data
+
+### Savings Goals
+- **Track Multiple Goals**: Monitor progress toward financial targets
+- **Progress Visualization**: See how close you are to each goal
+- **Automatic Completion**: Goals auto-complete when targets are reached
+
+### Health Monitoring
+- **Ollama Service Status**: Monitor AI service availability at `/api/health`
+- **Actuator Endpoints**: Full application metrics at `/actuator/health`
+- **Component Health**: Database, disk space, liveness, readiness probes
 
 ## 🛠️ Prerequisites
 
@@ -59,6 +87,41 @@ Frontend runs on: `http://localhost:5173`
 1. Open your browser to `http://localhost:5173`
 2. Check the chat interface loads
 3. Try sending a message to verify backend connection
+4. Check health endpoints:
+   - Ollama health: `http://localhost:8080/api/health`
+   - Actuator health: `http://localhost:8080/actuator/health`
+
+## 🧪 Quick Testing Guide
+
+### Test Natural Language Expense Entry
+```
+Chat: "I spent $50 on lunch"
+Expected: ✅ Added! Food expense of $50.00 for 'lunch'. Total spent this month: $50.00
+```
+
+### Test Manual Expense Entry
+1. Click "➕ Add Expense" button
+2. Fill form: Description: "Coffee", Amount: 5.50, Category: Food
+3. Click "Add Expense"
+4. Success notification appears
+
+### Test Budget Setting
+```
+Chat: "Set food budget to $500"
+Expected: ✅ Budget set! Food category now has a $500.00 budget for this month.
+```
+
+### Test Expense Viewing
+1. Click "📊 View Expenses" button
+2. See table with all expenses and total
+
+### Category Keywords
+The system recognizes these keywords for automatic categorization:
+- **Food**: lunch, dinner, breakfast, restaurant, cafe, groceries, pizza
+- **Transportation**: taxi, uber, bus, train, gas, parking
+- **Entertainment**: movie, cinema, game, concert, ticket
+- **Utilities**: electricity, water, internet, rent, phone, bill
+- **Health**: medicine, doctor, hospital, pharmacy, dental
 
 ## 📁 Project Structure
 
@@ -67,13 +130,29 @@ expense-chatbot/
 ├── backend/                    # Spring Boot application
 │   ├── src/main/java/         # Java source code
 │   │   └── com/home/sing/expense_chatbot_backend/
-│   │       ├── controller/    # REST controllers
-│   │       ├── service/       # Business logic
-│   │       ├── repository/    # Database access
-│   │       ├── model/         # Entity models
-│   │       ├── dto/           # Data transfer objects
-│   │       └── config/        # Configuration classes
-│   └── pom.xml               # Maven dependencies
+│   │      Endpoints
+- `GET /api/budgets` - Get all budgets
+- `POST /api/budgets` - Create a new budget
+- `GET /api/budgets/{id}` - Get budget by ID
+- `PUT /api/budgets/{id}` - Update a budget
+- `DELETE /api/budgets/{id}` - Delete a budget
+
+### Category Endpoints
+- `GET /api/categories` - Get all categories
+- `POST /api/categories` - Create a new category
+
+### Savings Goal Endpoints
+- `GET /api/savings-goals` - Get all savings goals
+- `POST /api/savings-goals` - Create a new savings goal
+- `PUT /api/savings-goals/{id}` - Update a savings goal
+- `POST /api/savings-goals/{id}/contribute` - Add contribution
+- `DELETE /api/savings-goals/{id}` - Delete a savings goal
+
+### Health Endpoints
+- `GET /api/health` - Ollama service health status
+- `GET /actuator/health` - Application health (actuator)
+- `GET /actuator/metrics` - Application metrics
+- `GET /actuator/env` - Environment properties
 │
 └── frontend/                   # React + Vite application
     ├── src/
@@ -94,14 +173,53 @@ expense-chatbot/
 - `POST /api/chat` - Send a chat message
 - `GET /api/chat/history/{sessionId}` - Get chat history
 
-### Expense Endpoints
-- `GET /api/expenses` - Get all expenses (with filters)
-- `POST /api/expenses` - Create a new expense
-- `GET /api/expenses/{id}` - Get expense by ID
-- `PUT /api/expenses/{id}` - Update an expense
-- `DELETE /api/expenses/{id}` - Delete an expense
-- `GET /api/expenses/total` - Get total expenses
+###🏗️ Architecture
 
+### Backend Components
+- **Controllers**: REST API endpoints (Chat, Expense, Budget, Category, SavingsGoal, Health)
+- **Services**: Business logic (AIService, ExpenseService, BudgetService, etc.)
+- **Repositories**: JPA data access layer
+- **Models**: JPA entities (Expense, Budget, Category, SavingsGoal, ChatMessage)
+- **DTOs**: Request/Response objects for API communication
+- **Config**: CORS, AI client, OpenAPI configuration
+- **Health**: Custom Ollama health indicator
+
+### Frontend Components
+- **ChatContainer**: Main chat interface with quick actions
+- **AddExpenseForm**: Modal form for manual expense entry
+- **InsightsPanel**: Sidebar for expenses, budgets, goals, and analytics
+- **NotificationCenter**: Toast notifications for user feedback
+
+### Redux State Management
+- **chatSlice**: Chat messages, session ID, typing indicator
+- **expenseSlice**: Expenses, filters, loading states
+- **notificationSlice**: Toast notifications
+- **Sagas**: Async operations (chatSaga, expenseSaga)
+
+### AI Integration
+- **IntentParser**: Detects user intent (ADD_EXPENSE, SET_BUDGET, QUERY)
+- **Category Detection**: Maps keywords to expense categories
+- **Context Building**: Provides financial data to AI for informed responses
+
+
+### Chat message not creating expense
+- Check that category keyword is recognized (see Category Keywords above)
+- Verify amount format: $50 or 50 (both work)
+- Check backend logs for intent detection
+- Ensure category exists in database
+
+### Ollama not responding
+```bash
+ollama list                    # Verify Ollama is installed
+ollama run llama3.2            # Test Ollama directly
+curl http://localhost:11434    # Check if Ollama server is running
+```
+
+### Database issues
+- Access H2 Console: `http://localhost:8080/h2-console`
+- JDBC URL: `jdbc:h2:mem:expensedb`
+- Username: `sa`
+- Password: (leave empty)
 ### Budget, Category & Savings Endpoints
 - `GET /api/budgets` - Get all budgets
 - `POST /api/budgets` - Create a new budget
@@ -119,7 +237,31 @@ The frontend uses Redux Toolkit with Redux-Saga:
 - **Sagas**: Handle async operations (chatSaga, expenseSaga)
 
 ## 🐛 Troubleshooting
+🔧 Configuration
 
+### Backend Configuration
+Edit `backend/src/main/resources/application.properties`:
+
+```properties
+# Ollama AI
+spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.chat.options.model=llama3.2
+
+# Database
+spring.datasource.url=jdbc:h2:mem:expensedb
+
+# CORS
+cors.allowed-origins=http://localhost:5173,http://localhost:3000
+
+# Actuator
+management.endpoints.web.exposure.include=health,info,metrics,env
+management.endpoint.health.show-details=always
+```
+
+### Frontend Configuration
+Edit `frontend/src/services/apiClient.js` to change API base URL if needed.
+
+## 
 ### Backend won't start
 ```bash
 lsof -i :8080              # Check if port is in use

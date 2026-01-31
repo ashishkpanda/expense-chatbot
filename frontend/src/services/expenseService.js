@@ -14,6 +14,10 @@ const expenseService = {
     return apiClient.post('/expenses', expenseData);
   },
   
+  addExpense: async (expenseData) => {
+    return apiClient.post('/expenses', expenseData);
+  },
+  
   updateExpense: async (id, expenseData) => {
     return apiClient.put(`/expenses/${id}`, expenseData);
   },

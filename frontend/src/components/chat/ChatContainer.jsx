@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   MainContainer,
@@ -9,13 +9,15 @@ import {
   TypingIndicator,
 } from '@chatscope/chat-ui-kit-react';
 import '@chatscope/chat-ui-kit-styles/dist/default/styles.min.css';
-import { sendMessageRequest, clearChat } from '../../redux/slices/chatSlice';
+import { sendMessageRequest, clearChat, addBotMessage } from '../../redux/slices/chatSlice';
 import QuickActions from './QuickActions';
+import AddExpenseForm from './AddExpenseForm';
 import '../../styles/components/chat/ChatContainer.css';
 
 const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
   const dispatch = useDispatch();
   const { messages, isTyping, sessionId } = useSelector((state) => state.chat);
+  const [showAddExpenseForm, setShowAddExpenseForm] = useState(false);
 
   const handleSend = (message) => {
     if (message.trim()) {
@@ -40,6 +42,8 @@ const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
     // Trigger panel based on action
     if (action.includes('View Expenses')) {
       onOpenPanel({ type: 'expenses' });
+    } else if (action.includes('Add Expense')) {
+      setShowAddExpenseForm(true);
     } else if (action.includes('Check Budget')) {
       onOpenPanel({ type: 'budget' });
     } else if (action.includes('Savings Goals')) {
@@ -47,8 +51,25 @@ const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
     }
   };
 
+  const handleExpenseFormSuccess = (message) => {
+    dispatch(addBotMessage({
+      id: Date.now(),
+      text: message,
+      timestamp: new Date().toISOString(),
+      sender: 'bot'
+    }));
+  };
+
   return (
     <div className={`chat-wrapper ${isPanelOpen ? 'panel-open' : ''}`}>
+      {/* Add Expense Form Modal */}
+      {showAddExpenseForm && (
+        <AddExpenseForm
+          onClose={() => setShowAddExpenseForm(false)}
+          onSuccess={handleExpenseFormSuccess}
+        />
+      )}
+
       {/* Header */}
       <div className="chat-header">
         <div className="header-left">
@@ -124,3 +145,4 @@ const ChatContainer = ({ onOpenPanel, isPanelOpen }) => {
 };
 
 export default ChatContainer;
+
