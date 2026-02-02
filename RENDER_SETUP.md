@@ -79,23 +79,18 @@ In the Blueprint setup, you'll need to set:
 2. **Environment Variables**
    ```
    SPRING_PROFILES_ACTIVE=prod
-   SPRING_DATASOURCE_URL=jdbc:h2:file:/data/expensedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
-   SPRING_JPA_HIBERNATE_DDL_AUTO=update
+   SPRING_DATASOURCE_URL=jdbc:h2:mem:expensedb
+   SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
    SERVER_PORT=8080
    CORS_ALLOWED_ORIGINS=https://expense-chatbot-frontend.onrender.com
    ```
+   
+   > ⚠️ **Note**: Free tier uses in-memory H2. Data is lost on restart. For persistence, upgrade to paid plan ($7/month) to add persistent disk.
 
-3. **Add Persistent Disk**
-   - Scroll to **Disk** section
-   - Click **Add Disk**
-   - Name: `expense-data`
-   - Mount Path: `/data`
-   - Size: `1 GB`
-
-4. **Health Check**
+3. **Health Check**
    - Health Check Path: `/actuator/health`
 
-5. Click **Create Web Service**
+4. Click **Create Web Service**
 
 ### Frontend Setup
 
@@ -173,15 +168,31 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080
 
 ## Database Persistence
 
-Your H2 database is configured with:
-- **File-based storage**: Data saved to `/data/expensedb`
-- **Persistent disk**: 1GB mounted at `/data`
-- **Auto-reconnect**: Database survives container restarts
+**Free Tier Limitation**: Render's free tier **does NOT support persistent disks**.
 
-**Important**: Free tier limitations:
-- Container restarts after 15min inactivity
-- Database file persists across restarts
-- Disk cleared if service deleted
+Your H2 database will use:
+- **In-memory storage**: Data stored in RAM only
+- **Data loss on restart**: Database cleared after 15min sleep or redeploy
+- **Good for**: Testing, demos, development
+
+**Options for Data Persistence**:
+
+1. **Upgrade to Paid Plan** ($7/month per service)
+   - Unlocks persistent disk feature
+   - Add disk via: Service Settings → Disks → Add Disk
+   - Update `SPRING_DATASOURCE_URL` to: `jdbc:h2:file:/data/expensedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE`
+   - Set `SPRING_JPA_HIBERNATE_DDL_AUTO=update`
+
+2. **Use External Database** (Free options)
+   - **Neon.tech**: Free PostgreSQL (3GB storage)
+   - **Supabase**: Free PostgreSQL (500MB storage)
+   - **PlanetScale**: Free MySQL (5GB storage)
+   - Update Spring dependencies and datasource config
+
+3. **Accept In-Memory** (for MVP/testing)
+   - Use current H2 in-memory setup
+   - Good enough for initial testing
+   - Upgrade later when needed
 
 ---
 
@@ -297,7 +308,14 @@ spring.datasource.url=jdbc:h2:mem:expensedb
 cors.allowed-origins=http://localhost:5173
 ```
 
-### Production (Render)
+### Production (Render - Free Tier)
+```properties
+spring.datasource.url=jdbc:h2:mem:expensedb
+spring.jpa.hibernate.ddl-auto=create-drop
+cors.allowed-origins=https://expense-chatbot-frontend.onrender.com
+```
+
+### Production (Render - Paid Tier with Disk)
 ```properties
 spring.datasource.url=jdbc:h2:file:/data/expensedb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
 spring.jpa.hibernate.ddl-auto=update
