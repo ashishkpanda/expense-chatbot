@@ -4,6 +4,7 @@ services:
     name: expense-chatbot-backend
     runtime: docker
     dockerfilePath: ./Dockerfile.backend
+    plan: free
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
@@ -28,6 +29,7 @@ services:
   - type: web
     name: expense-chatbot-frontend
     runtime: static
+    plan: free
     buildCommand: cd frontend && npm ci && npm run build
     staticPublishPath: ./frontend/dist
     envVars:
