@@ -10,7 +10,7 @@ services:
       - key: SPRING_DATASOURCE_URL
         value: jdbc:h2:mem:expensedb
       - key: SPRING_JPA_HIBERNATE_DDL_AUTO
-        value: create-drop
+        value: update
       - key: SERVER_PORT
         value: 8080
       - key: CORS_ALLOWED_ORIGINS
