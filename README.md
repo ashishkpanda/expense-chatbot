@@ -1,10 +1,19 @@
 # 💰 Expense Chatbot
 
-AI-powered expense tracking and financial planning application built with Spring Boot backend and React frontend.
+[![CI](https://github.com/ashishkpanda/expense-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/ashishkpanda/expense-chatbot/actions/workflows/ci.yml)
+
+AI-powered expense tracking and financial planning application built with Spring Boot backend and React frontend. Log expenses in plain language ("I spent $50 on lunch"), set budgets and track savings goals through chat, with an LLM answering questions from your own spending data.
+
+## 🌐 Live demo
+
+**https://expense-chatbot-frontend.onrender.com**
+
+- Hosted on Render's free tier: the first load after ~15 minutes idle can take up to a minute while the services wake up.
+- The AI replies need an LLM endpoint. Locally they run on Ollama (see Getting Started); on the hosted demo they work only when a model endpoint is configured.
 
 ## 📋 Tech Stack
 - **Backend**: Spring Boot 4.0.2 + Spring AI + Ollama
-- **Frontend**: React 18 + Vite + Redux Toolkit
+- **Frontend**: React 19 + Vite + Redux Toolkit
 - **UI Library**: @chatscope/chat-ui-kit-react
 - **State Management**: Redux with Redux-Saga
 - **HTTP Client**: Axios with interceptors
@@ -308,4 +317,4 @@ cd frontend && npm run build
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License — see [LICENSE](LICENSE).

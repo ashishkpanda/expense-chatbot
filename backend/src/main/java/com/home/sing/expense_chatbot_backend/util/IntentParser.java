@@ -155,7 +155,7 @@ public class IntentParser {
         // Extract category
         String category = suggestCategory(message);
         budgetData.setCategory(category != null ? category : "Other");
-        budgetData.setPeriod("2026-01"); // Current month (can be improved)
+        budgetData.setPeriod(java.time.YearMonth.now().toString()); // Current month, e.g. "2026-11"
         
         return new ParsedIntent(INTENT_SET_BUDGET, budgetData);
     }
